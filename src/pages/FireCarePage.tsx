@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  Bird,
   Boxes,
+  Bug,
   CheckCircle2,
   Clock3,
   Flame,
@@ -11,6 +13,7 @@ import {
   Navigation,
   Radio,
   Route,
+  Satellite,
   ShieldAlert,
   Siren,
   ThermometerSun,
@@ -21,7 +24,9 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { EChartsOption } from 'echarts';
+import { BottomNavigation } from '../components/BottomNavigation';
 import { EChart } from '../components/EChart';
+import { InsightTray } from '../components/InsightTray';
 import { Panel } from '../components/Panel';
 import {
   disposalRecords,
@@ -45,6 +50,9 @@ import smokeRecognitionImage from '../assets/resource-care/fire/smoke-recognitio
 
 type FireCarePageProps = {
   onBack: () => void;
+  onOpenPest: () => void;
+  onOpenResourceMonitoring: () => void;
+  onOpenWildlife: () => void;
 };
 
 type AlertStatusMap = Record<string, FireAlertStatus>;
@@ -77,7 +85,12 @@ function statusTone(status: FireAlertStatus) {
   return 'done';
 }
 
-export function FireCarePage({ onBack }: FireCarePageProps) {
+export function FireCarePage({
+  onBack,
+  onOpenPest,
+  onOpenResourceMonitoring,
+  onOpenWildlife
+}: FireCarePageProps) {
   const [selectedAlertId, setSelectedAlertId] = useState(fireAlerts[0].id);
   const [statusMap, setStatusMap] = useState<AlertStatusMap>(() =>
     Object.fromEntries(fireAlerts.map((alert) => [alert.id, alert.status]))
@@ -294,11 +307,7 @@ export function FireCarePage({ onBack }: FireCarePageProps) {
           <StatusPill label="在线监控" value={`${monitorPoints.length} 路`} icon={<Radio size={16} />} />
           <StatusPill label="火险指数" value="IV 级" icon={<ThermometerSun size={16} />} />
         </div>
-        <div className="fire-actions">
-          <button className="nav-button" onClick={onBack} type="button">
-            <ArrowLeft size={16} />
-            <span>返回数据大屏</span>
-          </button>
+        <div className="fire-topbar__actions">
           <div className="clock">
             <span>{timeTick}</span>
             <strong>森林防火专题</strong>
@@ -462,18 +471,21 @@ export function FireCarePage({ onBack }: FireCarePageProps) {
           </Panel>
         </aside>
 
-        <section className="fire-bottom">
-          <Panel title="火险趋势" icon={<Gauge size={18} />}>
-            <EChart option={trendOption} />
-          </Panel>
-          <Panel title="处置效率排行" icon={<Clock3 size={18} />}>
-            <EChart option={efficiencyOption} />
-          </Panel>
-          <Panel title="物资 / 队伍状态" icon={<Boxes size={18} />}>
-            <ResourceStatus />
-          </Panel>
-        </section>
+        <InsightTray>
+          <section className="fire-bottom">
+            <Panel title="火险趋势" icon={<Gauge size={18} />}>
+              <EChart option={trendOption} />
+            </Panel>
+            <Panel title="处置效率排行" icon={<Clock3 size={18} />}>
+              <EChart option={efficiencyOption} />
+            </Panel>
+            <Panel title="物资 / 队伍状态" icon={<Boxes size={18} />}>
+              <ResourceStatus />
+            </Panel>
+          </section>
+        </InsightTray>
       </main>
+      <BottomNavigation current="fire-care" />
     </div>
   );
 }

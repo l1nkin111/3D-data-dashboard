@@ -5,9 +5,10 @@ import type { EChartsOption } from 'echarts';
 type EChartProps = {
   option: EChartsOption;
   className?: string;
+  onClick?: (params: unknown) => void;
 };
 
-export function EChart({ option, className = '' }: EChartProps) {
+export function EChart({ option, className = '', onClick }: EChartProps) {
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -20,6 +21,9 @@ export function EChart({ option, className = '' }: EChartProps) {
     });
 
     chart.setOption(option);
+    if (onClick) {
+      chart.on('click', onClick);
+    }
     const resizeObserver = new ResizeObserver(() => chart.resize());
     resizeObserver.observe(ref.current);
 
@@ -27,7 +31,7 @@ export function EChart({ option, className = '' }: EChartProps) {
       resizeObserver.disconnect();
       chart.dispose();
     };
-  }, [option]);
+  }, [onClick, option]);
 
   return <div className={`echart ${className}`} ref={ref} />;
 }

@@ -5,3 +5,4 @@ dist
 playwright-report
 test-results
 *.tsbuildinfo
+3-d-data-dashboard/

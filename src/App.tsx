@@ -23,11 +23,18 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { EChartsOption } from 'echarts';
+import { BottomNavigation, type AppView } from './components/BottomNavigation';
 import { EChart } from './components/EChart';
 import { ForestScene, type SceneFeature } from './components/ForestScene';
 import { MetricCard } from './components/MetricCard';
 import { Panel } from './components/Panel';
 import { FireCarePage } from './pages/FireCarePage';
+import { PestControlPage } from './pages/PestControlPage';
+import { ResourceMonitoringPage } from './pages/ResourceMonitoringPage';
+import { ResourceCultivationPage } from './pages/ResourceCultivationPage';
+import { WildlifeProtectionPage } from './pages/WildlifeProtectionPage';
+import { EquipmentControlPage } from './pages/EquipmentControlPage';
+import { IndustryOperationPage } from './pages/IndustryOperationPage';
 import {
   alerts,
   compartments,
@@ -52,8 +59,6 @@ const initialLayers: Record<LayerId, boolean> = {
   patrol: true,
   resource: true
 };
-
-type AppView = 'dashboard' | 'fire-care';
 
 const chartText = '#bfd8cf';
 const chartGrid = 'rgba(151, 220, 190, 0.16)';
@@ -80,7 +85,31 @@ function formatDateTime() {
 }
 
 function getInitialView(): AppView {
-  return window.location.hash === '#resource-care/fire' ? 'fire-care' : 'dashboard';
+  if (window.location.hash === '#/resource-care/fire' || window.location.hash === '#resource-care/fire') {
+    return 'fire-care';
+  }
+  if (window.location.hash === '#/resource-care/pest-control' || window.location.hash === '#resource-care/pest-control') {
+    return 'pest-control';
+  }
+  if (window.location.hash === '#/resource-care/wildlife' || window.location.hash === '#resource-care/wildlife') {
+    return 'wildlife';
+  }
+  if (
+    window.location.hash === '#/resource-care/resource-monitoring' ||
+    window.location.hash === '#resource-care/resource-monitoring'
+  ) {
+    return 'resource-monitoring';
+  }
+  if (window.location.hash === '#/resource-cultivation' || window.location.hash === '#resource-cultivation') {
+    return 'resource-cultivation';
+  }
+  if (window.location.hash === '#/equipment-control' || window.location.hash === '#equipment-control') {
+    return 'equipment-control';
+  }
+  if (window.location.hash === '#/industry-operation' || window.location.hash === '#industry-operation') {
+    return 'industry-operation';
+  }
+  return 'dashboard';
 }
 
 function App() {
@@ -101,8 +130,23 @@ function App() {
   }, []);
 
   const openFireCare = () => {
-    window.location.hash = 'resource-care/fire';
+    window.location.hash = '/resource-care/fire';
     setView('fire-care');
+  };
+
+  const openPestControl = () => {
+    window.location.hash = '/resource-care/pest-control';
+    setView('pest-control');
+  };
+
+  const openWildlife = () => {
+    window.location.hash = '/resource-care/wildlife';
+    setView('wildlife');
+  };
+
+  const openResourceMonitoring = () => {
+    window.location.hash = '/resource-care/resource-monitoring';
+    setView('resource-monitoring');
   };
 
   const backToDashboard = () => {
@@ -287,187 +331,148 @@ function App() {
   const selectedId = selectedFeature?.id;
 
   if (view === 'fire-care') {
-    return <FireCarePage onBack={backToDashboard} />;
+    return (
+      <FireCarePage
+        onBack={backToDashboard}
+        onOpenPest={openPestControl}
+        onOpenResourceMonitoring={openResourceMonitoring}
+        onOpenWildlife={openWildlife}
+      />
+    );
+  }
+
+  if (view === 'pest-control') {
+    return (
+      <PestControlPage
+        onBack={backToDashboard}
+        onOpenFire={openFireCare}
+        onOpenResourceMonitoring={openResourceMonitoring}
+        onOpenWildlife={openWildlife}
+      />
+    );
+  }
+
+  if (view === 'wildlife') {
+    return (
+      <WildlifeProtectionPage
+        onBack={backToDashboard}
+        onOpenFire={openFireCare}
+        onOpenPest={openPestControl}
+        onOpenResourceMonitoring={openResourceMonitoring}
+      />
+    );
+  }
+
+  if (view === 'resource-monitoring') {
+    return (
+      <ResourceMonitoringPage
+        onBack={backToDashboard}
+        onOpenFire={openFireCare}
+        onOpenPest={openPestControl}
+        onOpenWildlife={openWildlife}
+      />
+    );
+  }
+
+  if (view === 'resource-cultivation') {
+    return <ResourceCultivationPage />;
+  }
+
+  if (view === 'equipment-control') {
+    return <EquipmentControlPage />;
+  }
+
+  if (view === 'industry-operation') {
+    return <IndustryOperationPage />;
   }
 
   return (
-    <div className="screen">
-      <header className="topbar">
+    <div className="screen dashboard-screen">
+      <header className="topbar dashboard-topbar dashboard-topbar--simple">
         <div className="brand">
-          <div className="brand__mark">
-            <Leaf size={24} />
-          </div>
+          <div className="brand__mark"><Leaf size={24} /></div>
           <div>
-            <h1>数智国有林场 3D 大屏数据可视化</h1>
-            <p>资源监管 / 火险感知 / 巡护协同 / 产业经营</p>
+            <h1>数智国有林场生态监测平台</h1>
+            <p>森林资源 · 风险感知 · 巡护协同</p>
           </div>
         </div>
         <div className="topbar__kpis">
           <StatusPill label="在线设备" value="156 台" icon={<Signal size={16} />} />
           <StatusPill label="今日巡护" value="23 条" icon={<Route size={16} />} />
           <StatusPill label="火险指数" value="II 级" icon={<Shield size={16} />} />
-          <StatusPill label="数据刷新" value="实时" icon={<Activity size={16} />} />
         </div>
         <div className="clock">
-          <button className="resource-entry-button" onClick={openFireCare} type="button">
-            <Flame size={15} />
-            <span>森林防火</span>
-          </button>
           <span>{timeTick}</span>
-          <strong>林场运行态势</strong>
+          <strong>运行态势 · 实时</strong>
         </div>
       </header>
 
-      <main className="dashboard-grid">
-        <aside className="column column--left">
-          <Panel title="核心指标总览" icon={<Gauge size={18} />}>
-            <div className="metrics-grid">
-              {coreMetrics.map((metric) => (
-                <MetricCard key={metric.id} metric={metric} icon={metricIcon(metric)} />
+      <main className="dashboard-simple-grid">
+        <aside className="dashboard-simple-rail">
+          <Panel title="今日概览" icon={<Gauge size={18} />}>
+            <div className="dashboard-kpi-list">
+              {coreMetrics.slice(0, 4).map((metric) => (
+                <div className="dashboard-kpi-row" key={metric.id}>
+                  <span className={`dashboard-kpi-icon dashboard-kpi-icon--${metric.tone}`}>{metricIcon(metric)}</span>
+                  <span><b>{metric.name}</b><strong>{metric.value}<small>{metric.unit}</small></strong></span>
+                  <em>{metric.change}</em>
+                </div>
               ))}
             </div>
           </Panel>
-
-          <Panel
-            title="告警事件滚动墙"
-            icon={<AlertTriangle size={18} />}
-            action={<span className="panel-badge panel-badge--hot">高等级 {alerts.filter((item) => item.level === '高').length}</span>}
-            className="alert-panel"
-          >
-            <div className="alert-wall">
-              <div className="alert-track">
-                {[...alerts, ...alerts].map((alert, index) => (
-                  <button
-                    className={`alert-item alert-item--${alert.level === '高' ? 'high' : alert.level === '中' ? 'medium' : 'low'} ${
-                      selectedFeature.kind === 'alert' && selectedFeature.id === alert.id ? 'is-selected' : ''
-                    }`}
-                    key={`${alert.id}-${index}`}
-                    onClick={() => focusAlert(alert)}
-                    type="button"
-                  >
-                    <span className="alert-item__level">{alert.level}</span>
-                    <span className="alert-item__main">
-                      <strong>{alert.type}</strong>
-                      <em>{alert.location}</em>
-                    </span>
-                    <span className="alert-item__meta">
-                      <span>{alert.time}</span>
-                      <b>{alert.status}</b>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Panel>
-
-          <Panel title="资源结构与碳汇趋势" icon={<Database size={18} />} className="resource-panel">
-            <div className="split-chart">
-              <EChart option={coverageOption} />
-              <EChart option={carbonOption} />
+          <Panel title="重点告警" icon={<AlertTriangle size={18} />} action={<span className="panel-badge panel-badge--hot">{alerts.length} 条</span>}>
+            <div className="dashboard-alert-list">
+              {alerts.slice(0, 3).map((alert) => (
+                <button className={`dashboard-alert dashboard-alert--${alert.level === '高' ? 'high' : alert.level === '中' ? 'medium' : 'low'}`} key={alert.id} onClick={() => focusAlert(alert)} type="button">
+                  <i>{alert.level}</i><span><b>{alert.type}</b><small>{alert.location} · {alert.time}</small></span><ChevronRight size={15} />
+                </button>
+              ))}
             </div>
           </Panel>
         </aside>
 
-        <section className="column column--center">
-          <Panel
-            title="全域 GIS / 3D 林区态势"
-            icon={<MapPin size={18} />}
-            action={<span className="panel-badge">边界 8 个小班</span>}
-            className="map-panel"
-          >
+        <section className="dashboard-simple-stage">
+          <Panel title="林区态势" icon={<MapPin size={18} />} action={<span className="panel-badge">8 个小班 · 实时</span>} className="dashboard-stage-panel">
             <div className="map-toolbar">
               <div className="layer-group">
                 {layers.map((layer) => (
-                  <button
-                    aria-pressed={activeLayers[layer.id]}
-                    className={`layer-toggle ${activeLayers[layer.id] ? 'is-active' : ''}`}
-                    key={layer.id}
-                    onClick={() => toggleLayer(layer.id)}
-                    title={layer.desc}
-                    type="button"
-                  >
-                    <Layers size={15} />
-                    <span>{layer.name}</span>
+                  <button aria-pressed={activeLayers[layer.id]} className={`layer-toggle ${activeLayers[layer.id] ? 'is-active' : ''}`} key={layer.id} onClick={() => toggleLayer(layer.id)} title={layer.desc} type="button">
+                    <Layers size={14} /><span>{layer.name}</span>
                   </button>
                 ))}
               </div>
-              <div className="map-chip">
-                <CircleDot size={12} />
-                点击小班 / 点位查看属性
-              </div>
+              <div className="map-chip"><CircleDot size={12} />点击地图查看属性</div>
             </div>
             <ForestScene activeLayers={activeLayers} selectedId={selectedId} onFeatureSelect={handleFeatureSelect} />
             <FeaturePopup feature={selectedFeature} />
-            <div className="map-legend">
-              <span><i className="legend legend--forest" />林区边界</span>
-              <span><i className="legend legend--road" />路网</span>
-              <span><i className="legend legend--water" />水系</span>
-              <span><i className="legend legend--alarm" />告警</span>
-            </div>
+            <div className="map-legend"><span><i className="legend legend--forest" />林区</span><span><i className="legend legend--road" />路网</span><span><i className="legend legend--water" />水系</span><span><i className="legend legend--alarm" />告警</span></div>
           </Panel>
-
-          <div className="center-bottom">
-            <Panel title="巡护完成率" icon={<Route size={18} />}>
-              <EChart option={patrolOption} />
-            </Panel>
-            <Panel title="今日任务闭环" icon={<Activity size={18} />}>
-              <div className="task-grid">
-                <TaskStat label="巡护里程" value="186.4 km" trend="+9.2%" />
-                <TaskStat label="隐患复核" value="14 / 18" trend="78%" />
-                <TaskStat label="设备心跳" value="99.1%" trend="稳定" />
-                <TaskStat label="小班抽检" value="32 块" trend="+6" />
-              </div>
-            </Panel>
-          </div>
+          <div className="dashboard-stage-footer"><span><i className="status-dot" />数据链路正常</span><span>最后更新 {timeTick}</span><span>点击小班 / 设备查看详情</span></div>
         </section>
 
-        <aside className="column column--right">
-          <Panel title="设备接入与实时画面" icon={<Video size={18} />} className="device-panel">
-            <div className="device-grid">
-              {devices.map((device, index) => (
-                <DeviceCard device={device} index={index} key={device.id} onFocus={focusDevice} />
+        <aside className="dashboard-simple-rail dashboard-simple-rail--right">
+          <Panel title="设备在线" icon={<Video size={18} />} action={<span className="panel-badge">156 / 160</span>}>
+            <div className="dashboard-device-list">
+              {devices.slice(0, 4).map((device) => (
+                <button className="dashboard-device-row" key={device.id} onClick={() => focusDevice(device)} type="button">
+                  <span className={`device-dot device-dot--${device.status === '离线' ? 'offline' : 'online'}`} />
+                  <span><b>{device.name}</b><small>{device.type} · {device.location}</small></span>
+                  <em>{device.signal}%</em>
+                </button>
               ))}
             </div>
           </Panel>
-
-          <Panel
-            title="产业经营总览"
-            icon={<BarChart3 size={18} />}
-            action={<span className="panel-badge">收益 1268 万元</span>}
-            className="industry-panel"
-          >
-            <div className="industry-summary">
-              <div>
-                <span>种植面积</span>
-                <strong>6,930 亩</strong>
-              </div>
-              <div>
-                <span>产品产量</span>
-                <strong>1,549 吨</strong>
-              </div>
-              <div>
-                <span>经营收益</span>
-                <strong>1,268 万元</strong>
-              </div>
-            </div>
-            <EChart option={industryOption} className="industry-chart" />
-            <div className="ranking-list">
-              {[...industryProducts]
-                .sort((a, b) => b.revenue - a.revenue)
-                .map((item, index) => (
-                  <div className="rank-row" key={item.name}>
-                    <span>{index + 1}</span>
-                    <strong>{item.name}</strong>
-                    <div className="rank-bar">
-                      <i style={{ width: `${Math.min((item.revenue / 390) * 100, 100)}%` }} />
-                    </div>
-                    <em>{item.revenue} 万</em>
-                  </div>
-                ))}
+          <Panel title="经营快报" icon={<BarChart3 size={18} />} action={<span className="panel-badge">本月</span>}>
+            <div className="dashboard-business-list">
+              <div><span>经营收益</span><strong>1,268 <small>万元</small></strong><em>+12.6%</em></div>
+              <div><span>产品产量</span><strong>1,549 <small>吨</small></strong><em>+8.4%</em></div>
+              <div><span>碳汇增量</span><strong>32.6 <small>万吨</small></strong><em>稳定</em></div>
             </div>
           </Panel>
         </aside>
       </main>
+
+      <BottomNavigation current="dashboard" />
     </div>
   );
 }
